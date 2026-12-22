@@ -6,9 +6,11 @@
 <title>Atlas Libre · Taller de mapas</title>
 <meta name="description" content="Busca un lugar, encuadra tu mapa y descarga una lámina cartográfica con datos abiertos.">
 <meta name="theme-color" content="#fffefa">
+<meta name="color-scheme" content="light dark">
 <link rel="preload" as="font" type="font/ttf" href="IMFeENrm28P.ttf" crossorigin>
 <link rel="preload" as="font" type="font/ttf" href="IMFeENsc28P.ttf" crossorigin>
-<link rel="stylesheet" href="estudio.css?v=a67ee7b6ad">
+<script src="apariencia.js?v=784da8608a"></script>
+<link rel="stylesheet" href="estudio.css?v=f2d50b5286">
 <style id="printStyle">@page{size:A3 portrait;margin:0}</style>
 </head>
 <body>
@@ -17,12 +19,22 @@
     <svg width="53" height="53" viewBox="-30 -30 60 60" aria-hidden="true" fill="none" stroke="currentColor">
       <circle r="24.4" stroke-width="1.8"/><circle r="21.7"/><circle r="27" stroke-dasharray=".8 2.73" stroke-width="2.8"/>
       <g transform="rotate(22)"><ellipse rx="11" ry="21.7"/><path d="M0 -24V24M-22 0H22M-18 -12Q0 -7 18 -12M-18 12Q0 7 18 12"/></g>
-      <path fill="#a73727" stroke="#fffefa" d="M-22 19L-4 -5 22 -19 4 5Z"/><path fill="#26251e" stroke="none" d="M-21 18L-3 -4 3 4Z"/><circle r="2.7" fill="#fffefa"/>
+      <path fill="var(--red)" stroke="var(--bg)" d="M-22 19L-4 -5 22 -19 4 5Z"/><path fill="currentColor" stroke="none" d="M-21 18L-3 -4 3 4Z"/><circle r="2.7" fill="var(--bg)"/>
     </svg>
     <span>Atlas Libre<em>Taller de cartografía</em></span>
   </a>
   <div class="headlinks">
     <a href="https://github.com/geofotodata/atlas-libre" target="_blank" rel="noopener">GitHub ↗</a>
+    <button type="button" id="appearance" aria-label="Activar modo oscuro" title="Activar modo oscuro">
+      <svg class="moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M20.5 14.4A9.1 9.1 0 0 1 9.6 3.5a9.1 9.1 0 1 0 10.9 10.9Z"/>
+        <path d="M16 2.6v6.8M12.6 6h6.8M20.5 9v3m-1.5-1.5h3"/>
+      </svg>
+      <svg class="sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/>
+      </svg>
+      <span>Modo oscuro</span>
+    </button>
     <button class="border" id="downloads">Descargar <span aria-hidden="true">↓</span></button>
   </div>
 </div></header>
@@ -129,7 +141,7 @@
       <div id="remaining"><button id="prev" class="border" hidden>Atrás</button><span id="stepText"></span><button id="next" class="primary">Elegir estilo →</button></div>
     </div>
   </div>
-  <footer><a href="https://github.com/geofotodata/atlas-libre/blob/main/DATA-SOURCES.md" target="_blank" rel="noopener">Fuentes y licencias ↗</a><span>Atlas Libre · Cartografía abierta</span></footer>
+  <footer><a href="https://github.com/geofotodata/atlas-libre/blob/main/DATA-SOURCES.md" target="_blank" rel="noopener">Fuentes y licencias ↗</a><button type="button" id="systemAppearance" hidden>Usar tema del sistema</button><span>Atlas Libre · Cartografía abierta</span></footer>
 </main>
 <dialog id="export" aria-labelledby="exportTitle">
   <div class="between"><h2 id="exportTitle">Descargar mapa</h2><button id="close" aria-label="Cerrar">×</button></div>
@@ -160,8 +172,8 @@
 <script src="cartografia.js?v=27849aa815"></script>
 <script src="importar.js?v=7708ee1b63"></script>
 <script src="tipos.js?v=f583f8b854"></script>
-<script src="grabado.js?v=cfa767cf51"></script>
+<script src="grabado.js?v=26f1d93990"></script>
 <script src="exportar.js?v=0c4e6b546d"></script>
-<script src="taller.js?v=5a7a9a28db"></script>
+<script src="taller.js?v=bb8e31c350"></script>
 <script src="lugares.js?v=364d6b1fed"></script>
 </body></html>

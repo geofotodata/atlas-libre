@@ -166,7 +166,7 @@ function setup(){
     let btn=document.createElement('button');btn.dataset.theme=k;
     btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 52 59" preserveAspectRatio="xMidYMid slice"><rect width="52" height="59" fill="'+t.paper+'"/><path d="M0 0H26Q40 25 12 43L0 54Z" fill="'+t.park+'"/>'+
     (['topo','atlas'].includes(k)?Array.from({length:10},(_,i)=>'<path d="M'+(4+i*3)+' -3C'+(35+i*3)+' 20 '+(-20+i*3)+' 26 '+(6+i*3)+' 62" stroke="'+t.tint+'" fill="none" stroke-width=".75"/>').join(''):'')+
-    '<path d="M-1 45Q19 15 34 22T55 7" stroke="'+t.bank+'" stroke-width="9" fill="none"/><path d="M-1 45Q19 15 34 22T55 7" stroke="'+t.water+'" stroke-width="7.5" fill="none"/><path d="M10 59L48 -4M5 0L42 63M0 55L59 24M40 18L54 48M0 17L52 59M20 62L52 10M0 11L19 0M0 49L55 18" stroke="'+t.ink+'" stroke-width=".95" fill="none"/></svg><span>'+t.name+'<small>'+t.desc+'</small></span>';
+    '<path d="M-1 45Q19 15 34 22T55 7" stroke="'+t.bank+'" stroke-width="9" fill="none"/><path d="M-1 45Q19 15 34 22T55 7" stroke="'+t.water+'" stroke-width="7.5" fill="none"/><path d="M10 59L48 -4M5 0L42 63M0 55L59 24M40 18L54 48M0 17L52 59M20 62L52 10M0 11L19 0M0 49L55 18" stroke="'+(k==='night'?t.road:t.ink)+'" stroke-width=".95" fill="none"/></svg><span>'+t.name+'<small>'+t.desc+'</small></span>';
     btn.onclick=()=>{state.theme=k;sync();schedule(0)};$('themes').append(btn);
   }
   for(const btn of $('steps').children)btn.onclick=()=>goTo(+btn.dataset.step);

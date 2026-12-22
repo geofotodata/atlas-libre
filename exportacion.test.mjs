@@ -143,3 +143,63 @@ test('Un A2 se reparte en cuatro SVG A4 dentro de un solo ZIP', async () => {
   }
   assert.equal(offset, end);
 });
+
+test('El modo del editor respeta el sistema, recuerda la elección y conserva el SVG', () => {
+  const s = {...state, size: 'A2', orientation: 'portrait', face: 'fell', theme: 'engrave'};
+  const lightMap = atlas.svgPlate(plate, s);
+  const events = {};
+  const listen = (name, callback) => { events[name] = callback; };
+  const system = {matches: true, addEventListener: listen};
+  const saved = new Map();
+  const storage = {
+    getItem: key => saved.get(key),
+    setItem: (key, value) => saved.set(key, value),
+    removeItem: key => saved.delete(key)
+  };
+  function load(localStorage) {
+    const root = {dataset: {}};
+    const controls = {
+      appearance: {querySelector: () => ({}), setAttribute(name, value) { this[name] = value; }},
+      systemAppearance: {}
+    };
+    const page = createContext({
+      localStorage,
+      window: {matchMedia: () => system, addEventListener: listen},
+      document: {documentElement: root, querySelector: () => ({}),
+        getElementById: id => controls[id], addEventListener: listen}
+    });
+    runInContext(read('apariencia.js'), page);
+    events.DOMContentLoaded();
+    return {...controls, mode: () => root.dataset.appearance};
+  }
+  let tab = load(storage);
+  assert.equal(tab.mode(), 'dark');
+  assert.equal(tab.appearance['aria-label'], 'Activar modo claro');
+  tab.appearance.onclick();
+  assert.equal(tab.mode(), 'light');
+  tab = load(storage);
+  assert.equal(tab.mode(), 'light');
+  tab.systemAppearance.onclick();
+  assert.equal(tab.mode(), 'dark');
+  assert.equal(saved.size, 0);
+  system.matches = false;
+  events.change();
+  assert.equal(tab.mode(), 'light');
+  tab = load(undefined);
+  tab.appearance.onclick();
+  assert.equal(tab.mode(), 'dark');
+  assert.equal(atlas.svgPlate(plate, s), lightMap);
+});
+
+test('Nocturno mantiene el fondo y los textos claros en las cuatro hojas', () => {
+  const s = {...state, theme: 'night', face: 'fell', size: 'A2', orientation: 'portrait',
+    cut: 2, basis: 'final', marker: [state.lon, state.lat]};
+  const svg = atlas.svgPlate(plate, s, 'source_');
+  for (const page of atlas.plan(s).pages) {
+    const piece = atlas.partSVG(svg, s, page, 'al'+page.index);
+    assert.ok(piece.includes('fill="#0e1b2b"'));
+    assert.ok(piece.includes('fill="#ffedca"'));
+    assert.ok(piece.includes('fill="#ffac80"'));
+    assert.doesNotMatch(piece, /NaN|Infinity|url\(#source_/);
+  }
+});
