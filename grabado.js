@@ -52,22 +52,56 @@ function frame(g,t,s){
   }
   return '<g stroke="'+t.ink+'" fill="none">'+(s.frame==='double'?rect(19,1)+rect(23,2.5)+rect(30,.8)+rect(38,1.1)+rect(44,.8)+bands+rect(52,1.3)+corners:s.frame==='simple'?rect(43,1.5)+rect(48,1):'')+'</g>';
 }
+const titleIdea='Atlas Libre';
+const mapTitle=s=>s.title.trim()||(s.heading??titleIdea).trim()||'Mapa sin título';
+const cleanTitle=value=>value.trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
+function upperLine(s){
+  const upper=(s.heading??titleIdea).trim();
+  const same=cleanTitle(upper)===cleanTitle(s.title);
+  const series=s.count>1?'Lámina '+['I','II','III'][s.index]+' de '+['','I','II','III'][s.count]:'';
+  return [same?'':upper,series].filter(Boolean).join(' · ');
+}
+// Una sola posición para el dibujo, la vista ampliada y el área táctil.
+function cartoucheBox(g){
+  return {x:g.x+239,y:g.y+g.mh-232,halfWidth:216,height:210};
+}
+function titleHit(g,point,scale){
+  const box=cartoucheBox(g);
+  const [x,y]=[point[0]-box.x,point[1]-box.y];
+  if(Math.abs(x)>box.halfWidth||Math.abs(y-54)>Math.max(52,21/scale))return null;
+  return y<45?'heading':'title';
+}
 function cartouche(s,g,t){
-  const top=g.y+g.mh-232;
+  const box=cartoucheBox(g);
   let scale='',target=s.span*300/g.mw,base=10**Math.floor(Math.log10(target)),d=[5,2,1].map(v=>v*base).find(v=>v<=target),len=d*g.mw/s.span;
   if(s.scale){
     for(let i=0;i<4;i++)scale+='<rect x="'+F(-len/2+len*i/4)+'" y="158" width="'+F(len/4)+'" height="6" stroke="'+t.ink+'" fill="'+(i%2?(t.accent?t.paper:t.road):t.ink)+'"/>';
     scale+='<text x="'+F(-len/2)+'" y="182" font-size="15">0</text><text x="'+F(len/2)+'" y="182" font-size="15">'+distance(d)+'</text>';
   }
-  const caption=s.title.trim()||'Sin título';
-  const font=(str,max,w=380)=>Math.min(max,w/(Math.max(1,str.length)*.665));
-  const txt=(str,v,max,attrs='')=>'<text y="'+v+'" font-size="'+F(font(str,max))+'" '+attrs+'>'+ESC(str)+'</text>';
+  const caption=s.title.trim(),cap=upperLine(s);
+  const family=headingFont(s.face);
+  const font=(str,max,width=380,spacing=0)=>{
+    const n=Math.max(1,Array.from(str).length);
+    const available=width-spacing*n;
+    let units=n*.665;
+    if(typeof document!=='undefined'&&document.createElement){
+      const context=cartouche.context??=document.createElement('canvas').getContext('2d');
+      if(context){
+        context.font='100px "'+family+'", Georgia, serif';
+        units=Math.max(units,context.measureText(str).width/100);
+      }
+    }
+    return Math.min(max,available/units);
+  };
+  const txt=(str,v,max,attrs='',width=380,spacing=0)=>'<text y="'+v+'" font-size="'+F(font(str,max,width,spacing))+'" '+attrs+'>'+ESC(str)+'</text>';
   const point=s.marker||[s.lon,s.lat];
   let note=s.note.trim();
-  const cap=s.count>1?'Lámina '+['I','II','III'][s.index]+' de '+['','I','II','III'][s.count]:'Atlas Libre';
-  return '<g transform="translate('+(g.x+239)+' '+F(top)+')"><rect x="-216" y="0" width="432" height="210" fill="'+t.paper+'" stroke="'+t.ink+'" stroke-width="2"/><rect x="-210" y="6" width="420" height="198" fill="none" stroke="'+t.ink+'"/><path d="M-139 29H-93M93 29H139M-176 98H-10L0 94L10 98H176" fill="none" stroke="'+t.ink+'"/>'+
-  txt(cap,34,18,'font-family="'+headingFont(s.face)+',Georgia,serif" letter-spacing="2" fill="'+(s.theme==='mono'?t.ink:(t.accent||'#943d2c'))+'"')+
-  txt(caption,80,43,'font-family="'+headingFont(s.face)+',Georgia,serif"')+txt(s.subtitle,121,21,'font-style="italic"')+
+  const short=cap.length<=13;
+  const spacing=short?1.6:.6;
+  const decor=cap&&short?'M-153 29H-106M106 29H153':'';
+  return '<g class="cartouche" transform="translate('+box.x+' '+F(box.y)+')"><rect x="-216" y="0" width="432" height="210" fill="'+t.paper+'" stroke="'+t.ink+'" stroke-width="2"/><rect x="-210" y="6" width="420" height="198" fill="none" stroke="'+t.ink+'"/><path d="'+decor+'M-176 98H-10L0 94L10 98H176" fill="none" stroke="'+t.ink+'"/>'+
+  (cap?txt(cap,34,18,'font-family="'+family+',Georgia,serif" letter-spacing="'+spacing+'" fill="'+(s.theme==='mono'?t.ink:(t.accent||'#943d2c'))+'"',short?196:370,spacing):'')+
+  (caption?txt(caption,cap?80:66,43,'font-family="'+family+',Georgia,serif"'):'')+txt(s.subtitle,121,21,'font-style="italic"')+
   (s.coords?txt(coord(...point),145,16,'letter-spacing="1.1"'):'')+scale+
   (note?txt(note,197,14,'font-style="italic"'):'')+'</g>';
 }
@@ -174,8 +208,8 @@ function svgPlate(plate,s,id='art',fonts=''){
   const interval=plate.elevation?.interval;
   const desc=plate.source+(interval&&s.contours?' · Curvas cada '+number(interval)+' m':'');
   const patina=s.theme==='night'?'':'<rect width="'+w+'" height="'+h+'" fill="url(#'+id+'paper)"/>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+mmW+'mm" height="'+mmH+'mm" viewBox="0 0 '+w+' '+F(h)+'" role="img" aria-label="'+ESC(s.title)+'" font-family="'+fontSet[s.face].name+',Georgia,serif" text-anchor="middle" fill="'+t.ink+'">'+
-    '<title>'+ESC(s.title)+'</title><desc>'+ESC(desc)+'</desc><defs>'+fonts+defs+
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+mmW+'mm" height="'+mmH+'mm" viewBox="0 0 '+w+' '+F(h)+'" role="img" aria-label="'+ESC(mapTitle(s))+'" font-family="'+fontSet[s.face].name+',Georgia,serif" text-anchor="middle" fill="'+t.ink+'">'+
+    '<title>'+ESC(mapTitle(s))+'</title><desc>'+ESC(desc)+'</desc><defs>'+fonts+defs+
     '<clipPath id="'+id+'box"><rect x="'+x+'" y="'+y+'" width="'+mw+'" height="'+mh+'"/></clipPath>'+
     '<pattern id="'+id+'trees" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M1 4q2 -5 4 0M7 10q2 -5 4 0" fill="none" stroke="'+t.ink+'" stroke-width=".9" opacity=".47"/></pattern>'+
     '<pattern id="'+id+'waves" width="9" height="6" patternUnits="userSpaceOnUse"><path d="M0 2H9" stroke="'+t.bank+'" stroke-width=".7" opacity=".48"/></pattern>'+

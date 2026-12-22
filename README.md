@@ -11,6 +11,12 @@ Atlas Libre es un editor de láminas cartográficas. Funciona en GitHub Pages, s
 3. Arrastra la lámina, gira o cambia el zoom con los botones, la rueda o dos dedos. Con el foco sobre el mapa también funcionan las flechas y los signos más y menos. En la vista ampliada puedes buscar una dirección para situar una estrella. Las coordenadas de la cartela se refieren a la estrella cuando existe y, en caso contrario, al centro.
 4. En **Lámina** escribe el título y la dedicatoria. Elige una fuente para la cartela y otra para los nombres del mapa o usa la misma en ambos. Puedes escoger IM FELL English, Crimson Text, Spectral, Alegreya Sans o Lato.
 
+### Editar el título en el mapa
+
+Toca el título en la esquina inferior izquierda del mapa o el lápiz de la barra superior. Escribe tu título o elige una de las sugerencias, **Atlas Libre** o el nombre del lugar. También puedes cambiar o borrar el texto pequeño de arriba. La vista previa muestra el resultado antes de pulsar **Guardar título**. Si ambos textos coinciden, solo se imprime el título grande.
+
+También puedes editar estos campos en **IV Lámina**. Cuando cambias de lugar se conserva tu título personalizado. Elige el nombre del lugar en las sugerencias para volver al título automático.
+
 ## Modo oscuro y mapas nocturnos
 
 Para trabajar con la pantalla oscura, pulsa la **luna** junto a **Descargar**. El **sol** vuelve al modo claro. Al inicio el editor sigue el tema del dispositivo. Guarda tu elección en este navegador hasta que pulses **Usar tema del sistema** al pie de la página.

@@ -41,7 +41,7 @@ function syncStyles(){
 }
 function showDimensions(){
   const p=plan(state);
-  $('fontSample').textContent=state.title||'Atlas Libre';
+  $('fontSample').textContent=mapTitle(state);
   $('fontSample').style.fontFamily='"'+headingFont(state.face)+'",serif';
   $('labelSample').style.fontFamily='"'+fontSet[mapFace(state)].name+'",serif';
   $('paper').classList.toggle('quartered',state.cut===2);

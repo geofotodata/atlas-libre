@@ -55,7 +55,7 @@ function updatePreview(redraw=true){
     const cuts=p.n===1?'':p.pages.map(({col,row,index})=>'<span class="mini-no" aria-hidden="true" style="left:'+(25+col*50)+'%;top:'+(25+row*50)+'%">'+(index+1)+'</span>').join('');
     $('mini').innerHTML=list.map(i=>'<div class="mini-page '+(p.n===2?'quartered':'')+'">'+svgPlate(plates[i],active(i),'mini'+i)+cuts+'</div>').join('');
   }
-  $('summary').textContent=state.title+' · '+(state.orientation==='landscape'?'Horizontal':'Vertical');
+  $('summary').textContent=mapTitle(state)+' · '+(state.orientation==='landscape'?'Horizontal':'Vertical');
   $('cutHelp').textContent=p.n===2?'Arma la fila superior con 1 y 2, y la inferior con 3 y 4. Imprime al 100 % y sin márgenes. Las guías solo se ven aquí.':'La vista previa muestra el mapa completo, con la tipografía elegida.';
   let desc='Mapa completo de '+dims(p.w,p.h)+'.';
   if(p.n===2){
@@ -106,7 +106,7 @@ async function setupPDF(fonts,p){
   })().catch(e=>{pdfLibraries=null;throw e});
   await pdfLibraries;
   const doc=new window.jspdf.jsPDF({orientation:p.pw>p.ph?'landscape':'portrait',unit:'pt',format:[p.pw*72/25.4,p.ph*72/25.4],compress:true,putOnlyUsedFonts:true,floatPrecision:6});
-  doc.setProperties({title:state.title||'Atlas Libre',creator:'Atlas Libre'});
+  doc.setProperties({title:mapTitle(state),creator:'Atlas Libre'});
   for(const f of fonts){
     doc.addFileToVFS(f.file,f.base64);doc.addFont(f.file,f.name,f.style);
     await document.fonts.load(f.style+' 16px "'+f.name+'"');

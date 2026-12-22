@@ -203,3 +203,42 @@ test('Nocturno mantiene el fondo y los textos claros en las cuatro hojas', () =>
     assert.doesNotMatch(piece, /NaN|Infinity|url\(#source_/);
   }
 });
+
+test('El título y el texto superior son independientes y no se repiten en la cartela', () => {
+  const {upperLine, cartouche, geometry, themes} = runInContext('({upperLine,cartouche,geometry,themes})', context);
+  const map = {...state, title: 'Santiago', heading: 'Atlas Libre', size: 'A2',
+    orientation: 'portrait', theme: 'night', face: 'fell', cut: 2, basis: 'final'};
+  const render = values => cartouche({...map, ...values}, geometry(map), themes.night);
+  assert.match(render({}), />Atlas Libre<.*>Santiago</);
+  assert.equal((render({title: 'Atlas Libre'}).match(/>Atlas Libre</g) || []).length, 1);
+  assert.equal(upperLine({...map, title: '  ATLAS   libre '}), '');
+  assert.equal(upperLine({...map, heading: ''}), '');
+  assert.equal(upperLine({...map, count: 3, index: 1, heading: 'Mi viaje'}), 'Mi viaje · Lámina II de III');
+  assert.doesNotMatch(render({heading: ''}), /Atlas Libre/);
+  assert.match(render({title: 'Mi Ñuñoa', heading:'Recuerdos'}), />Recuerdos<.*>Mi Ñuñoa</);
+  const custom = {...map, title: 'San José & Pirque <2026>', heading: 'Álbum de viaje'};
+  const svg = atlas.svgPlate(plate, custom, 'source_');
+  for (const page of atlas.plan(custom).pages) {
+    const piece = atlas.partSVG(svg, custom, page, 'al'+page.index);
+    assert.ok(piece.includes('<title>San José &amp; Pirque &lt;2026&gt;</title>'));
+    assert.ok(piece.includes('>Álbum de viaje</text>'));
+    assert.doesNotMatch(piece, /Atlas Libre|<2026>|NaN/);
+  }
+  const long = render({title: 'M'.repeat(54), heading: 'Ñ'.repeat(34)});
+  assert.ok(Number(long.match(/y="80" font-size="([\d.]+)"/)[1]) < 12);
+  assert.doesNotMatch(long, /NaN|Infinity/);
+});
+
+test('Se puede tocar el título o el texto superior en todos los tamaños y orientaciones', () => {
+  const {geometry,cartoucheBox,titleHit}=runInContext('({geometry,cartoucheBox,titleHit})', context);
+  for (const layout of layouts()) {
+    const g = geometry(layout);
+    const {x,y} = cartoucheBox(g);
+    for (const width of [180, 310, 600, 1140]) {
+      assert.equal(titleHit(g, [x,y+34], width/g.w), 'heading');
+      assert.equal(titleHit(g, [x,y+80], width/g.w), 'title');
+      assert.equal(titleHit(g, [x+240,y+80], width/g.w), null);
+      assert.equal(titleHit(g, [g.w/2,g.h/2], width/g.w), null);
+    }
+  }
+});

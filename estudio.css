@@ -64,6 +64,10 @@ input::placeholder{opacity:1;color:var(--placeholder)}
 .studio{display:grid;grid-template-columns:1.16fr 1fr;gap:clamp(30px,4.2vw,62px);align-items:start}
 #desk{min-width:0;position:sticky;top:12px}
 .deskhead{background:var(--caption);color:#fffdf8;padding:6px 14px;font:16px var(--sc);letter-spacing:1.2px}
+#editTitle{display:flex;align-items:center;gap:9px;min-width:0;min-height:32px;font:inherit;letter-spacing:inherit;margin:-6px 0;padding:4px 0}
+#editTitle svg{flex:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+#editTitle:hover,#editTitle:focus-visible{color:#ffd5b6;outline-color:#ffd5b6}
+#editTitle:hover #caption{text-decoration:underline;text-underline-offset:3px}
 #caption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #breadth{flex-shrink:0}
 #board,#mini{background-color:var(--desk);background-image:var(--desk-glow);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -73,6 +77,8 @@ input::placeholder{opacity:1;color:var(--placeholder)}
 #paper:active{cursor:grabbing}
 #paper.pinning{cursor:crosshair}
 #paper svg,#mini svg{display:block;width:100%;height:100%;pointer-events:none}
+#paper:not(.pinning) .cartouche text:nth-of-type(-n+2){pointer-events:all;cursor:text}
+#paper:not(.pinning) .cartouche text:nth-of-type(-n+2):hover{text-decoration:underline}
 #tools{display:grid;gap:6px;position:absolute;right:11px;top:12px}
 #tools button,#done{box-shadow:0 1px 3px #2d28231a}
 #tools button{width:37px;height:37px;border:1px solid var(--control);font:24px Georgia,serif;background:var(--bg);display:grid;place-items:center;border-radius:2px}
@@ -144,6 +150,21 @@ input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
 footer{margin:32px 0 0;border-top:1px solid var(--line);padding:18px 0;font:15px var(--sc);color:var(--mid)}
 dialog{border:1px solid var(--ink);width:min(92%,530px);padding:22px 26px;background:var(--bg);color:inherit;max-height:95dvh}
 dialog::backdrop{background:var(--veil)}
+#titleEditor{width:min(94%,460px);overscroll-behavior:contain}
+#titleEditor h2{font-size:27px}
+#titleSample{background:var(--wash);border-block:1px solid var(--line);padding:14px}
+#titleSample svg{display:block;margin:auto;width:100%;height:clamp(100px,20dvh,170px)}
+.titleIdeas{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;font-size:16px;margin:-10px 0 7px;color:var(--mid)}
+.titleIdeas button{font:inherit;color:var(--red);text-decoration:underline;text-underline-offset:3px;min-height:34px;text-align:left;overflow-wrap:anywhere}
+.titleIdeas button:hover{color:var(--ink)}
+#headingHelp{margin:-5px 0 14px}
+#editTitleForm>.between{padding-top:15px;border-top:1px solid var(--line)}
+@media(max-height:570px){
+ #titleSample{display:none}
+ #titleEditor h2{font-size:22px;margin-bottom:6px}
+ #titleEditor label{margin:7px 0}
+ #editTitleForm>.between{padding-top:8px}
+}
 #close{font:26px Georgia;align-self:start}
 #mini{height:clamp(120px,34dvh,320px);gap:10px;padding:14px}
 #mini svg{max-width:100%;min-width:0;flex:1;object-fit:contain}

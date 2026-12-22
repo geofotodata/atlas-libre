@@ -1,7 +1,7 @@
 'use strict';
 const layerNames={roads:'Calles',buildings:'Edificios',water:'Agua',parks:'Vegetación',contours:'Relieve y curvas',labels:'Nombres'};
 const design={coords:'Coordenadas',scale:'Escala gráfica',north:'Norte',grid:'Retícula'};
-const composition={face:'fell',labelFace:'same',cut:1,basis:'final',theme:'engrave',orientation:'portrait',size:'A3',frame:'double',weight:1,coords:true,scale:true,north:true,grid:true,detail:true,note:'',count:1,index:0};
+const composition={heading:titleIdea,face:'fell',labelFace:'same',cut:1,basis:'final',theme:'engrave',orientation:'portrait',size:'A3',frame:'double',weight:1,coords:true,scale:true,north:true,grid:true,detail:true,note:'',count:1,index:0};
 const state={...composition,angle:0,marker:null,lat:-33.4372,lon:-70.6506,span:3,title:'Santiago',subtitle:'Región Metropolitana · Chile',roads:true,water:true,parks:true,buildings:true,contours:true,labels:true};
 let origin={...state},step=0,pinMode=false,plates=[],imported=null,task,delay,revision=0,busy=false,ready=false,expanded=false;
 const attribution='OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · openstreetmap.org/copyright';
@@ -24,7 +24,9 @@ function setExport(value){
 }
 function refreshText(){
   const a=active();
-  $('caption').textContent=state.title||'Sin título';$('breadth').textContent=distance(a.span)+' de ancho';
+  $('caption').textContent=mapTitle(state);
+  $('editTitle').setAttribute('aria-label','Editar título del mapa, '+mapTitle(state));
+  $('breadth').textContent=distance(a.span)+' de ancho';
   $('spanText').textContent=distance(a.span);$('angleText').textContent=state.angle===0?'Norte arriba':state.angle+'°';
   $('span').value=Math.round(1000*Math.log(state.span/.08)/Math.log(maxSpan()/.08));
   $('angle').value=state.angle;
@@ -44,7 +46,10 @@ function refreshText(){
 }
 function sync(){
   syncStyles();
-  for(const k of ['title','subtitle','note','size','frame'])$(k).value=state[k];
+  for(const hint of document.querySelectorAll('[data-place]')){
+    hint.textContent=origin.title;hint.hidden=!origin.title||origin.title===titleIdea;
+  }
+  for(const k of ['title','heading','subtitle','note','size','frame'])$(k).value=state[k];
   for(const k of [...Object.keys(layerNames),...Object.keys(design),'detail'])$(k).checked=state[k];
   for(const key of ['theme','count','orientation']){
     document.querySelectorAll('[data-'+key+']').forEach(btn=>{
@@ -112,9 +117,14 @@ async function updateMaps(id){
 function moveTo(lon,lat){
   state.lon=((lon+540)%360)-180;state.lat=clamp(lat,-85,85);
 }
+function setOrigin(place){
+  // Un título escrito por la persona se conserva al cambiar de lugar.
+  const title=state.title===origin.title?place.title:state.title;
+  origin={...place};
+  Object.assign(state,place,{title,marker:null,angle:0,span:clamp(place.span,.08,maxSpan()),index:state.count-1});
+}
 function selectPlace(place){
-  imported=null;origin={...place};state.marker=null;
-  Object.assign(state,place,{angle:0,span:clamp(place.span,.08,maxSpan()),index:state.count-1});
+  imported=null;setOrigin(place);
   $('query').value='';$('file').value='';$('importMessage').textContent='';
   $('picks').querySelectorAll('button').forEach(btn=>setPressed(btn,btn.dataset.name===place.title));
   pin(false);report('');sync();schedule(0,true);
@@ -155,6 +165,44 @@ function zoom(factor,anchor){
   }
   schedule();
 }
+function previewTitle(){
+  const s={...active(),title:$('draftTitle').value,heading:$('draftHeading').value};
+  const repeated=s.heading.trim()&&cleanTitle(s.heading)===cleanTitle(s.title);
+  $('headingHelp').textContent=repeated?'El texto coincide con el título y se muestra una sola vez.':'Déjalo en blanco para quitarlo.';
+  const g=geometry(s),t=themes[s.theme],box=cartoucheBox(g);
+  const view=[box.x-box.halfWidth-2,box.y-2,box.halfWidth*2+4,box.height+4];
+  $('titleSample').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view.join(' ')+'" text-anchor="middle" fill="'+t.ink+'" font-family="'+fontSet[s.face].name+',Georgia,serif">'+cartouche(s,g,t)+'</svg>';
+}
+function openTitleEditor(field='title'){
+  const dialog=$('titleEditor');
+  if(dialog.open||$('export').open)return;
+  $('draftTitle').value=state.title;
+  $('draftHeading').value=state.heading;
+  previewTitle();
+  dialog.showModal();
+  const input=field==='heading'&&upperLine(state)?$('draftHeading'):$('draftTitle');
+  input.focus();input.select();
+}
+function setupTitle(){
+  $('editTitle').onclick=()=>openTitleEditor();
+  $('draftTitle').oninput=$('draftHeading').oninput=previewTitle;
+  $('cancelTitle').onclick=()=>$('titleEditor').close();
+  $('editTitleForm').onsubmit=e=>{
+    e.preventDefault();
+    state.title=$('title').value=$('draftTitle').value.trim();
+    state.heading=$('heading').value=$('draftHeading').value.trim();
+    $('titleEditor').close();paint();
+  };
+  for(const group of document.querySelectorAll('[data-suggest-for]')){
+    const target=$(group.dataset.suggestFor);
+    for(const button of group.querySelectorAll('button')){
+      button.onclick=()=>{
+        target.value=button.textContent;
+        target.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+    }
+  }
+}
 function setup(){
   for(const [container,items] of [['layers',layerNames],['elements',design]]){
     for(const [key,name] of Object.entries(items)){
@@ -178,7 +226,7 @@ function setup(){
     sync();schedule(0,k==='count');
   };
   for(const btn of $('presets').children)btn.onclick=()=>zoom(+btn.dataset.km/active().span);
-  for(const key of ['title','subtitle','note','size','frame'])$(key).oninput=()=>{state[key]=$(key).value;paint()};
+  for(const key of ['title','heading','subtitle','note','size','frame'])$(key).oninput=()=>{state[key]=$(key).value;paint()};
   for(const key of [...Object.keys(layerNames),...Object.keys(design),'detail'])$(key).onchange=()=>{
     state[key]=$(key).checked;
     if(key==='contours')schedule(0);else paint();
@@ -195,9 +243,9 @@ function setup(){
   $('reset').onclick=()=>{Object.assign(state,composition,{title:origin.title,subtitle:origin.subtitle,angle:0,marker:null});sync();schedule(0,true)};
   $('retry').onclick=()=>schedule(0,true);
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!e.defaultPrevented&&!$('export').open){if(expanded)expand(false);else pin(false)}
+    if(e.key==='Escape'&&!e.defaultPrevented&&!$('export').open&&!$('titleEditor').open){if(expanded)expand(false);else pin(false)}
   });
-  sync();goTo(0);
+  setupTitle();sync();goTo(0);
 }
 function gestures(){
   const el=$('paper'),touches=new Map();
@@ -231,11 +279,17 @@ function gestures(){
     $('currentmap')?.setAttribute('transform','translate('+at.join(' ')+') scale('+k+') translate('+-d.at[0]+' '+-d.at[1]+')');
     $('breadth').textContent=distance(active().span)+' de ancho';
   };
+  function titleAt(p){
+    const g=geometry(state);
+    return titleHit(g,p,el.getBoundingClientRect().width/g.w);
+  }
   function end(e){
     if(!touches.has(e.pointerId)||!drag)return;
     touches.delete(e.pointerId);
     const d=drag;drag=null;
+    const field=!d.moved&&!pinMode&&e.type==='pointerup'?titleAt(d.at):null;
     if(d.moved)schedule();
+    else if(field)openTitleEditor(field);
     else if(pinMode&&e.type==='pointerup'){
       const g=geometry(state),p=point(e);
       if(p[0]>=g.x&&p[0]<=g.x+g.mw&&p[1]>=g.y&&p[1]<=g.y+g.mh){
@@ -245,7 +299,7 @@ function gestures(){
     if(touches.size)begin(true);
   }
   el.onpointerup=el.onpointercancel=el.onlostpointercapture=end;
-  el.ondblclick=e=>zoom(.5,point(e));
+  el.ondblclick=e=>{if(!titleAt(point(e)))zoom(.5,point(e))};
   el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.0019,-.4,.4)),point(e))},{passive:false});
   el.onkeydown=e=>{
     let dir={ArrowUp:[0,-65],ArrowDown:[0,65],ArrowLeft:[-65,0],ArrowRight:[65,0]}[e.key];
@@ -276,8 +330,8 @@ async function openData(file,muestra=false){
     const source=muestra?'© OpenStreetMap contributors · openstreetmap.org/copyright · West Oakland, archivo OSMnx':$('importSource').value.trim()||String(raw?.attribution||'Datos importados').slice(0,150);
     const tile=asTile(features);
     imported={tile,features,source};
-    origin={lon,lat,title:muestra?'West Oakland':file.name.replace(/\.[^.]+$/,'').slice(0,54),span:muestra?.24:clamp(span,.08,1000),subtitle:muestra?'California · Estados Unidos':'Datos importados'};
-    Object.assign(state,origin,{count:1,index:0,angle:0,marker:null});
+    state.count=1;
+    setOrigin({lon,lat,title:muestra?'West Oakland':file.name.replace(/\.[^.]+$/,'').slice(0,54),span:muestra?.24:clamp(span,.08,1000),subtitle:muestra?'California · Estados Unidos':'Datos importados'});
     $('importMessage').textContent=features.length+' elementos importados.';
     sync();schedule(0,true);
   }catch(e){$('importMessage').textContent='No se pudo abrir el archivo. '+e.message}

@@ -10,7 +10,7 @@
 <link rel="preload" as="font" type="font/ttf" href="IMFeENrm28P.ttf" crossorigin>
 <link rel="preload" as="font" type="font/ttf" href="IMFeENsc28P.ttf" crossorigin>
 <script src="apariencia.js?v=784da8608a"></script>
-<link rel="stylesheet" href="estudio.css?v=f2d50b5286">
+<link rel="stylesheet" href="estudio.css?v=de5743c160">
 <style id="printStyle">@page{size:A3 portrait;margin:0}</style>
 </head>
 <body>
@@ -47,7 +47,13 @@
   </nav>
   <div class="studio">
     <section id="desk" aria-label="Vista previa de la lámina">
-      <div class="deskhead"><span id="caption">Santiago</span><span id="breadth"></span></div>
+      <div class="deskhead">
+        <button id="editTitle" type="button" aria-haspopup="dialog" title="Editar el título del mapa">
+          <span id="caption">Santiago</span>
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4M4 16l4 4"/></svg>
+        </button>
+        <span id="breadth"></span>
+      </div>
       <div id="board">
         <div id="paper" tabindex="0" role="group" aria-label="Mapa interactivo. Arrastra o usa las flechas para moverlo y los signos más y menos para cambiar la escala."></div>
         <div id="tools">
@@ -127,7 +133,9 @@
           <label>Nombres del mapa<select id="labelFace"></select></label>
         </div>
         <div id="glyphs" aria-hidden="true"><span id="fontSample"></span><em id="labelSample">Río Mapocho · Ñuñoa</em></div>
-        <label>Título <input type="text" id="title" maxlength="54"></label>
+        <label>Título del mapa <input type="text" id="title" maxlength="54" placeholder="Atlas Libre"></label>
+        <div class="titleIdeas" data-suggest-for="title"><span>Sugerencias</span><button type="button">Atlas Libre</button><button type="button" data-place></button></div>
+        <label>Texto superior (opcional) <input type="text" id="heading" maxlength="34" placeholder="Atlas Libre"></label>
         <label>Subtítulo <input type="text" id="subtitle" maxlength="76"></label>
         <label>Dedicatoria <input type="text" id="note" maxlength="76" placeholder="Opcional"></label>
         <div class="pair"><label>Tamaño<select id="size"><option>A0</option><option>A1</option><option>A2</option><option selected>A3</option><option>A4</option></select></label><label>Marco<select id="frame"><option value="double">Graduado</option><option value="simple">Simple</option><option value="none">Sin marco</option></select></label></div>
@@ -143,6 +151,17 @@
   </div>
   <footer><a href="https://github.com/geofotodata/atlas-libre/blob/main/DATA-SOURCES.md" target="_blank" rel="noopener">Fuentes y licencias ↗</a><button type="button" id="systemAppearance" hidden>Usar tema del sistema</button><span>Atlas Libre · Cartografía abierta</span></footer>
 </main>
+<dialog id="titleEditor" aria-labelledby="titleEditorLabel">
+  <form id="editTitleForm">
+    <h2 id="titleEditorLabel">Editar título</h2>
+    <div id="titleSample" aria-hidden="true"></div>
+    <label>Título del mapa <input type="text" id="draftTitle" maxlength="54" placeholder="Atlas Libre" autocomplete="off" enterkeyhint="done"></label>
+    <div class="titleIdeas" data-suggest-for="draftTitle"><span>Sugerencias</span><button type="button">Atlas Libre</button><button type="button" data-place></button></div>
+    <label>Texto superior <input type="text" id="draftHeading" maxlength="34" placeholder="Atlas Libre" autocomplete="off" enterkeyhint="done" aria-describedby="headingHelp"></label>
+    <p class="minor" id="headingHelp">Déjalo en blanco para quitarlo.</p>
+    <div class="between"><button type="button" id="cancelTitle" class="link">Cancelar</button><button type="submit" class="primary">Guardar título</button></div>
+  </form>
+</dialog>
 <dialog id="export" aria-labelledby="exportTitle">
   <div class="between"><h2 id="exportTitle">Descargar mapa</h2><button id="close" aria-label="Cerrar">×</button></div>
   <div class="print-options">
@@ -171,9 +190,9 @@
 <noscript>Para dibujar tu mapa necesitas activar JavaScript.</noscript>
 <script src="cartografia.js?v=27849aa815"></script>
 <script src="importar.js?v=7708ee1b63"></script>
-<script src="tipos.js?v=f583f8b854"></script>
-<script src="grabado.js?v=26f1d93990"></script>
-<script src="exportar.js?v=0c4e6b546d"></script>
-<script src="taller.js?v=bb8e31c350"></script>
+<script src="tipos.js?v=b3b174e7f2"></script>
+<script src="grabado.js?v=555ef1fae6"></script>
+<script src="exportar.js?v=f1d9366a37"></script>
+<script src="taller.js?v=72b5320e82"></script>
 <script src="lugares.js?v=364d6b1fed"></script>
 </body></html>
