@@ -15,12 +15,24 @@ Atlas Libre es un editor de láminas cartográficas. Funciona en GitHub Pages, s
 
 Selecciona el tamaño A0, A1, A2, A3 o A4, en vertical u horizontal. **Una lámina** guarda el mapa completo. **Cuatro hojas** corta esa misma vista en una cuadrícula 2 × 2. El número de láminas del paso Estilo, en cambio, controla cuántas escalas del lugar se dibujan.
 
-- Al elegir **La lámina completa**, el tamaño se aplica al mapa armado. Un A2 de 420 × 594 mm se reparte en cuatro hojas A4 de 210 × 297 mm. Los cortes son mitades exactas, incluso cuando una medida ISO es impar.
-- Al elegir **Cada hoja**, el tamaño se aplica a cada cuarto. Cuatro hojas A3 dan un mapa de 594 × 840 mm. El cuadro de descarga indica las dimensiones efectivas.
-- En el PDF las páginas van de izquierda a derecha, de arriba abajo. Imprime al 100 %, sin ajustar al papel. Para que calcen los bordes usa impresión sin márgenes o imprime en papel mayor y recorta. Las guías y números de la vista previa no se imprimen.
+### Cómo imprimir un A2 en cuatro hojas A4
+
+En **Descargar**, elige **PDF vectorial** y **Cuatro hojas · 2 × 2**. Puedes indicar el tamaño del mapa armado o el del papel que tienes en la impresora. Las dos configuraciones de la tabla dan el mismo resultado.
+
+| Tamaño | El tamaño corresponde a | Páginas del PDF | Mapa armado |
+| --- | --- | --- | --- |
+| A2 | La lámina completa | 4 hojas A4 | 420 × 594 mm |
+| A4 | Cada hoja | 4 hojas A4 | 420 × 594 mm |
+
+Imprime al **100 %**, sin ajustar al papel. Pon las páginas 1 y 2 arriba y las páginas 3 y 4 debajo, de izquierda a derecha. Para que calcen los bordes, usa impresión sin márgenes o imprime en papel más grande y recorta. Los números de la vista previa no se imprimen.
+
+En otros tamaños, revisa las medidas que muestra el editor. Los cortes son mitades exactas, incluso cuando una medida es impar. Por ejemplo, cuatro hojas A3 forman un mapa de 594 × 840 mm.
+
+### Formatos de salida
+
 - El botón **Descargar PDF** genera directamente un documento vectorial. Se usa el color de fondo del papel sin el degradado translúcido. **Imprimir** abre la ventana del navegador como alternativa.
 - JPG, PNG y SVG generan un archivo por hoja, en un ZIP si hay varias. Los mapas de dos o tres escalas permiten guardar la vista activa o toda la serie. El GeoJSON guarda los datos de la vista activa.
-- La resolución de las imágenes se elige en píxeles por pulgada. Para evitar sobrecargar el dispositivo, los valores que superan el límite de píxeles por hoja se deshabilitan. Usa el PDF vectorial para imprimir a gran tamaño.
+- En JPG y PNG se puede elegir entre 96, 150, 200 y 300 píxeles por pulgada (ppp). El editor deshabilita las resoluciones que superan el límite de píxeles por hoja del dispositivo. Para imprimir a gran tamaño, usa el PDF vectorial.
 
 ## Datos propios y exportación
 
@@ -41,5 +53,13 @@ Para trabajar localmente descarga el repositorio y ejecuta `python3 -m http.serv
 - `index.html` y `estudio.css` componen el taller.
 
 Las fuentes externas pueden demorar o estar caídas. El alcance y la generalización de las capas dependen de la escala y del lugar. La escala gráfica es aproximada en el centro del mapa. La retícula es una guía visual. Esta herramienta no sirve para navegación ni mediciones de precisión.
+
+### Pruebas de exportación
+
+Con Node.js 20 o posterior, ejecuta `node --test exportacion.test.mjs` en la carpeta del proyecto. Las pruebas usan los datos de ejemplo y las fuentes locales. No requieren conexión ni instalar paquetes.
+
+Se verifican 200 combinaciones de diseño y corte, 640 ajustes de resolución, la incorporación de las fuentes y el contenido de los cuatro SVG A4 dentro del ZIP. Para revisar la impresión, descarga el PDF del ejemplo anterior y comprueba que cada página mida 210 × 297 mm.
+
+## Licencias
 
 Código MIT. Consulta [fuentes, atribución y licencias](DATA-SOURCES.md) antes de reutilizar datos o distribuir las láminas. Proyecto independiente sin afiliación con Machina Mundi Studio.

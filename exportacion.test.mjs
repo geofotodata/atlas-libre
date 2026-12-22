@@ -1,0 +1,145 @@
+// Ejecutar desde la carpeta del proyecto con node --test exportacion.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { createContext, runInContext } from 'node:vm';
+
+const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+const html = read('index.html');
+const dpiMenu = html.match(/<select id="dpi">([\s\S]*?)<\/select>/)[1];
+const options = [...dpiMenu.matchAll(/<option value="(\d+)"/g)].map(m => ({value: m[1]}));
+const ui = {dpi: {options}, which: {value: 'one'}, format: {}};
+const state = {
+  lat: 37.807645, lon: -122.300415, angle: 20, span: 0.24,
+  title: 'West Oakland', subtitle: 'California', note: 'Ñuñoa · San José de Maipo',
+  frame: 'double', count: 1, index: 0, theme: 'engrave', weight: 1,
+  marker: null, scale: true, north: true, coords: true, grid: true,
+  roads: true, buildings: true, water: true, labels: true, parks: true,
+  contours: true, labelFace: 'alegreya'
+};
+
+// La web carga estos scripts clásicos en un único ámbito. Solo simulamos
+// los controles necesarios para actualizar la vista previa sin un navegador.
+const context = createContext({
+  state, document: {getElementById: id => ui[id] ??= {}},
+  TextDecoder, TextEncoder, Blob, Response, btoa,
+  fetch: async file => new Response(readFileSync(new URL(file, import.meta.url)))
+});
+for (const file of ['cartografia.js', 'importar.js', 'tipos.js', 'grabado.js', 'exportar.js']) {
+  runInContext(read(file), context, {filename: file});
+}
+const atlas = runInContext(`({
+  asTile, plan, svgPlate, partSVG, fontSet, fontFiles, embeddedFonts, zipFiles,
+  updateResolution(dpi) { requestedDPI = dpi; updatePreview(false); }
+})`, context);
+const plate = {
+  tiles: [atlas.asTile(JSON.parse(read('demo.json')).features)],
+  source: '© OpenStreetMap contributors'
+};
+const sizes = {A0:[841,1189], A1:[594,841], A2:[420,594], A3:[297,420], A4:[210,297]};
+
+function* layouts() {
+  for (const [size, mm] of Object.entries(sizes)) {
+    for (const orientation of ['portrait', 'landscape']) {
+      const [width, height] = orientation === 'portrait' ? mm : [...mm].reverse();
+      for (const basis of ['final', 'sheet']) {
+        for (const cut of [1, 2]) {
+          const factor = basis === 'sheet' ? 1 : 1 / cut;
+          yield {size, orientation, basis, cut, pw: width * factor, ph: height * factor};
+        }
+      }
+    }
+  }
+}
+
+test('Tipos de letra, medidas y continuidad de los cortes SVG', () => {
+  let cases = 0;
+  for (const layout of layouts()) {
+    for (const face of Object.keys(atlas.fontSet)) {
+      const s = {...state, ...layout, face};
+      const {pw, ph, cut} = layout;
+      const plan = atlas.plan(s);
+      assert.deepEqual([plan.pw, plan.ph, plan.w, plan.h], [pw, ph, pw*cut, ph*cut]);
+      assert.equal(plan.pages.length, cut*cut);
+      const svg = atlas.svgPlate(plate, s, 'source_');
+      assert.ok(svg.includes(atlas.fontSet[face].name));
+      assert.ok(svg.includes('Alegreya Sans'));
+      const view = str => str.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+      const [, , w, h] = view(svg);
+      for (const [i, page] of plan.pages.entries()) {
+        const piece = atlas.partSVG(svg, s, page, 'al'+i);
+        assert.ok(piece.includes('width="'+pw+'mm" height="'+ph+'mm"'));
+        assert.deepEqual(view(piece), [(i%cut)*w/cut, Math.floor(i/cut)*h/cut, w/cut, h/cut]);
+        assert.doesNotMatch(piece, /NaN|Infinity|url\(#source_/);
+      }
+      cases++;
+    }
+  }
+  assert.equal(cases, 200);
+});
+
+test('Resolución JPG y PNG al cambiar de tamaño en computador y pantalla táctil', () => {
+  const resolutions = [96, 150, 200, 300];
+  assert.deepEqual(options.map(o => Number(o.value)), resolutions);
+  let cases = 0;
+  for (const touch of [true, false]) {
+    context.matchMedia = () => ({matches: touch});
+    const maxPixels = touch ? 15900000 : 50000000;
+    for (const layout of layouts()) {
+      Object.assign(state, layout);
+      const pixels = (mm, dpi) => Math.round(mm * dpi / 25.4);
+      for (const format of ['jpg', 'png']) {
+        ui.format.value = format;
+        for (const requested of resolutions) {
+          const expected = resolutions.filter(dpi => dpi <= requested &&
+            pixels(layout.pw, dpi) * pixels(layout.ph, dpi) <= maxPixels).at(-1);
+          // Repetir la actualización detecta opciones que pierden su valor al cambiar el texto.
+          atlas.updateResolution(requested);
+          atlas.updateResolution(requested);
+          assert.equal(Number(ui.dpi.value), expected);
+          assert.ok(ui.dimensions.textContent.includes(
+            pixels(layout.pw, expected)+' × '+pixels(layout.ph, expected)+' px'));
+          assert.equal(ui.save.textContent.includes('ZIP'), layout.cut === 2);
+          cases++;
+        }
+      }
+    }
+  }
+  assert.equal(cases, 640);
+});
+
+test('Las cinco familias se pueden incrustar desde sus archivos locales', async () => {
+  for (const face of Object.keys(atlas.fontSet)) {
+    const fonts = await atlas.fontFiles({face, labelFace: 'same'});
+    assert.ok(fonts.some(f => f.style === 'normal'));
+    assert.ok(fonts.some(f => f.style === 'italic'));
+    const style = atlas.embeddedFonts(fonts);
+    assert.equal(style.match(/data:font\/ttf;base64,/g).length, fonts.length);
+  }
+});
+
+test('Un A2 se reparte en cuatro SVG A4 dentro de un solo ZIP', async () => {
+  const s = {...state, size: 'A2', orientation: 'portrait', cut: 2, basis: 'final', face: 'fell'};
+  const svg = atlas.svgPlate(plate, s, 'source_');
+  const files = atlas.plan(s).pages.map((page, i) => ({
+    name: 'cuarto-'+(i+1)+'.svg',
+    blob: new Blob([atlas.partSVG(svg, s, page, 'al'+i)])
+  }));
+  const zip = Buffer.from(await (await atlas.zipFiles(files)).arrayBuffer());
+  const end = zip.length - 22;
+  assert.equal(zip.readUInt32LE(end), 0x06054b50);
+  assert.equal(zip.readUInt16LE(end+10), 4);
+  let offset = zip.readUInt32LE(end+16);
+  for (const file of files) {
+    assert.equal(zip.readUInt32LE(offset), 0x02014b50);
+    const length = zip.readUInt16LE(offset+28);
+    assert.equal(zip.toString('utf8', offset+46, offset+46+length), file.name);
+    const local = zip.readUInt32LE(offset+42);
+    const data = local + 30 + zip.readUInt16LE(local+26) + zip.readUInt16LE(local+28);
+    const piece = zip.toString('utf8', data, data+zip.readUInt32LE(offset+24));
+    assert.equal(piece, await file.blob.text());
+    assert.ok(piece.includes('width="210mm" height="297mm"'));
+    offset += 46 + length + zip.readUInt16LE(offset+30) + zip.readUInt16LE(offset+32);
+  }
+  assert.equal(offset, end);
+});
