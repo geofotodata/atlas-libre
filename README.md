@@ -1,31 +1,33 @@
 # Atlas Libre
 
-Editor cartográfico experimental, independiente, orientado a láminas de estética histórica. Aplicación estática, sin cuentas ni API keys. Todo el diseño y los archivos exportados se procesan en el navegador.
+[Abre el taller de mapas](https://geofotodata.github.io/atlas-libre/)
 
-## Uso
-1. Abre `index.html` en un navegador de escritorio actualizado. No requiere instalación ni compilación.
-2. La muestra incluida de West Oakland es un extracto auténtico de OpenStreetMap, histórico y limitado, para poder probar los controles sin internet.
-3. Elige una de las localidades de Chile o escribe coordenadas WGS84. Define el ancho del encuadre y pulsa **Cargar datos OSM del encuadre**. No requiere ubicación del dispositivo.
-4. Cambia el estilo, las capas, la orientación, el grosor de líneas, la composición y el título. El mapa se desplaza arrastrando. Si sales de la cobertura, vuelve a solicitar datos.
-5. También puedes importar GeoJSON (WGS84, longitud/latitud), XML OSM, o JSON de Overpass. Indica fuente, licencia y fecha. Para curvas importadas, usa líneas con propiedades contour, ele o elevation.
-6. Exporta SVG (calles y polígonos como trazados, textos como texto), PNG (dimensiones de píxeles correspondientes a 300 DPI) o PDF / Imprimir (elige Guardar como PDF, sin márgenes ni encabezados del navegador). Para Illustrator o Inkscape instala Cormorant Garamond si el editor no reconoce la fuente incrustada.
+Atlas Libre es un editor de láminas cartográficas. Funciona en GitHub Pages, sin cuentas, pagos ni claves de API.
 
-## Publicación en GitHub Pages
-- Crea un repositorio público independiente llamado `atlas-libre` en tu cuenta.
-- Sube `index.html`, `README.md`, `LICENSE`, `FONT-LICENSE.txt`, `DATA-SOURCES.md` y `.nojekyll` a la rama main (los archivos deben quedar en la raíz).
-- En Settings → Pages → Build and deployment, elige Deploy from a branch, main / (root), Save.
-- GitHub mostrará la dirección efectiva al terminar. En geofotodata debería ser https://geofotodata.github.io/atlas-libre/.
-- No se requiere servidor, Actions ni dependencias de terceros para el editor. Las consultas de datos requieren conexión a Overpass.
+## Cómo hacer un mapa
 
-## Alcance y limitaciones de la versión 0.1
-- Cuatro paletas propias (grabado urbano, atlas cromático, carta topográfica y tinta negra). El atlas cromático no clasifica altitudes.
-- Una lámina a la vez. No se ha implementado serie de tres láminas coordinadas.
-- Sin generación automática de curvas de nivel / grabado topográfico. Pueden importarse curvas reales; no se dibujan altitudes ficticias.
-- Búsqueda mediante catálogo inicial o coordenadas, no geocodificador mundial.
-- La proyección local equirectangular y escala son aproximadas, adecuadas para una lámina decorativa de ámbito reducido, no para mediciones precisas ni navegación. La retícula es de composición gráfica, no líneas de meridiano o paralelo.
-- Las consultas están acotadas a 12 km de ancho y los edificios se solicitan únicamente hasta 3,5 km. No descargues datos en masa ni automatices llamadas contra instancias públicas de Overpass. Pueden sufrir límites, demoras, cortes o cambios. Para uso masivo, preparar teselas o extractos con infraestructura propia.
-- Soporte parcial de multipolígonos OSM; importación OSM XML interpreta vías, no relaciones complejas. Los atributos no reconocidos en GeoJSON pueden requerir reclasificación.
-- Validación realizada en JavaScript con DOM de prueba y respuesta simulada de Overpass; validación del SVG real mediante Inkscape. No se pudo ejecutar Chromium en el entorno ni confirmar una consulta en vivo a Overpass (red restringida); probar descarga PNG y PDF desde un navegador real antes de usar en producción.
-- Dependencias: ninguna para el editor; Cormorant Garamond se incluye bajo SIL OFL 1.1. Datos OSM bajo ODbL, separado de la licencia MIT del código.
+1. Busca una ciudad, un barrio o una dirección. Puedes pegar latitud y longitud en grados decimales, por ejemplo `-33.4372, -70.6506`. La ubicación del dispositivo se solicita únicamente si pulsas el botón correspondiente.
+2. Elige plano, atlas, carta de relieve o tinta negra. Una serie de dos o tres láminas comparte centro y orientación. De una lámina a la siguiente, el ancho del terreno se divide por cinco.
+3. Arrastra la lámina, gira o cambia el zoom con los botones, la rueda o dos dedos. Con el foco sobre el mapa también funcionan las flechas y los signos más y menos. En la vista ampliada puedes buscar una dirección para situar una estrella. Las coordenadas de la cartela se refieren a la estrella cuando existe y, en caso contrario, al centro.
+4. Escribe el título y la dedicatoria. Elige papel A4, A3 o A2, vertical u horizontal. En la impresión, desactiva encabezados, pies y márgenes y escoge el tamaño acordado. El PDF incluye la serie completa. SVG, PNG y GeoJSON guardan la lámina activa.
 
-No afiliado a Machina Mundi Studio. No incluye su código, identidad, activos ni diseño de interfaz.
+## Datos propios y exportación
+
+En **Lugar → Coordenadas e importación de datos** puedes cargar GeoJSON en WGS84, XML de OSM o JSON de Overpass con geometrías. Indica fuente y licencia. Los archivos se leen en el navegador. El límite es 40 MB y hasta 100.000 entidades por colección GeoJSON. El importador de XML usa vías. El soporte de relaciones complejas es parcial. Para las curvas importadas usa líneas con `contour`, `elevation` o `ele`. Los datos propios se dibujan en una sola lámina, sin completar zonas fuera de su cobertura.
+
+El SVG conserva geometrías y texto e incluye las fuentes. Si tu editor no reconoce las fuentes incrustadas, instala los tres TTF del repositorio. El PNG se calcula con las dimensiones en píxeles para imprimir a 300 ppp. A2 puede exceder la memoria de algunos teléfonos. En ese caso usa SVG o PDF.
+
+El GeoJSON en línea procede de las teselas consultadas. Contiene geometría generalizada, bordes repetidos y fragmentos que pueden sobrepasar el marco. Para análisis SIG, usa los datos de origen. La muestra histórica de West Oakland está incluida en `demo.json`.
+
+## Proyecto
+
+Para trabajar localmente descarga el repositorio y ejecuta `python3 -m http.server 8080` en la carpeta del proyecto. Abre [localhost:8080](http://localhost:8080). No hay compilación. GitHub Pages sirve la raíz de `main`.
+
+- `cartografia.js` lee teselas vectoriales y calcula el relieve a partir de un modelo digital de elevación.
+- `grabado.js` dibuja el SVG. `importar.js` interpreta geometrías de usuario.
+- `lugares.js` gestiona la búsqueda. `taller.js` controla la vista y las descargas.
+- `index.html` y `estudio.css` componen el taller.
+
+Las fuentes externas pueden demorar o estar caídas. El alcance y la generalización de las capas dependen de la escala y del lugar. La escala gráfica es aproximada en el centro del mapa. La retícula es una guía visual. Esta herramienta no sirve para navegación ni mediciones de precisión.
+
+Código MIT. Consulta [fuentes, atribución y licencias](DATA-SOURCES.md) antes de reutilizar datos o distribuir las láminas. Proyecto independiente sin afiliación con Machina Mundi Studio.

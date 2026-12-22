@@ -1,0 +1,177 @@
+@font-face{font-family:"IM Fell English";font-display:swap;src:url("IMFeENrm28P.ttf") format("truetype")}
+@font-face{font-family:"IM Fell English";font-display:swap;font-style:italic;src:url("IMFeENit28P.ttf") format("truetype")}
+@font-face{font-family:"IM Fell English SC";font-display:swap;src:url("IMFeENsc28P.ttf") format("truetype")}
+:root{--red:#a43424;--ink:#28231e;--mid:#655b4e;--line:#d7cfc3;--sc:"IM Fell English SC",Georgia,serif;--bg:#fffefa;--wash:#f7f3eb}
+*{box-sizing:border-box}
+[hidden],#print{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.36 "IM Fell English",Georgia,serif}
+body:has(.expanded){overflow:hidden}
+button,input,select{font:inherit;color:inherit;accent-color:var(--red)}
+a{color:inherit;text-underline-offset:4px}
+button,summary{cursor:pointer}
+button{background:none;border:0;padding:0;touch-action:manipulation}
+button:hover,a:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+button:disabled{opacity:.42;cursor:wait}
+button svg{vertical-align:middle;stroke:currentColor;stroke-width:1.5;fill:none}
+.wrap{width:min(1130px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#fff}
+.mast,.headlinks,.brand,.between,#remaining,.deskhead,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mast{min-height:79px}
+.brand{justify-content:start;line-height:1.03;font-size:29px;font-family:var(--sc);letter-spacing:2.1px;text-decoration:none}
+.brand em{display:block;letter-spacing:.7px;color:var(--red);font-size:15px;font-family:"IM Fell English",serif}
+.headlinks{font:17px var(--sc);letter-spacing:1px;gap:32px}
+.headlinks a{text-decoration:none}
+.primary,.border{font:18px var(--sc);letter-spacing:.65px;border:1px solid var(--ink);background:#fffefa;min-height:45px;padding:9px 20px;border-radius:2px}
+.primary{background:var(--red);color:white;border-color:var(--red)}
+.primary:hover{background:#7e261b;color:white}
+.border:hover{border-color:var(--red);background:var(--wash)}
+.headlinks .border{min-height:39px;font-size:17px;padding:7px 15px}
+.link{color:var(--red);font-size:17px;text-decoration:underline;text-underline-offset:4px}
+.link:hover{color:var(--ink)}
+.wide{display:block;width:100%;margin:14px 0}
+#steps{display:flex;margin:21px 0 26px;border-bottom:1.5px solid var(--ink)}
+#steps button{flex:1;color:var(--mid);padding:7px 0 12px;font:20px var(--sc);letter-spacing:1px;position:relative}
+#steps b{color:var(--red);font:normal 17px "IM Fell English",Georgia,serif;margin-right:7px}
+#steps button[aria-current],#steps button:hover{color:var(--red)}
+#steps button[aria-current]::after{content:"";position:absolute;height:3px;bottom:-1.5px;left:0;right:0;background:var(--red)}
+.studio{display:grid;grid-template-columns:1.16fr 1fr;gap:clamp(30px,4.2vw,62px);align-items:start}
+#desk{min-width:0;position:sticky;top:12px}
+.deskhead{background:#2d2823;color:#fffdf8;padding:6px 14px;font:16px var(--sc);letter-spacing:1.2px}
+#caption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#breadth{flex-shrink:0}
+#board,#mini{background-color:#eae5dc;background-image:linear-gradient(115deg,#fff3,transparent 55%,#91806812);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#board{height:clamp(460px,calc(100dvh - 307px),715px);container-type:size}
+#paper{width:min(calc(100cqw - 64px),calc((100cqh - 46px)*var(--ratio,.707)));aspect-ratio:var(--ratio,.707);background:#f5edd9;box-shadow:0 2px 3px #36240b40,0 10px 28px #3c2a1429;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#paper.widepaper{width:min(calc(100cqw - 112px),calc((100cqh - 56px)*var(--ratio)))}
+#paper:active{cursor:grabbing}
+#paper.pinning{cursor:crosshair}
+#paper svg,#mini svg{display:block;width:100%;height:100%;pointer-events:none}
+#tools{display:grid;gap:6px;position:absolute;right:11px;top:12px}
+#tools button,#done{box-shadow:0 1px 3px #2d28231a}
+#tools button{width:37px;height:37px;border:1px solid #b7b0a4;font:24px Georgia,serif;background:var(--bg);display:grid;place-items:center;border-radius:2px}
+#tools button[aria-pressed=true]{background:var(--red);color:white}
+#tools #mark{font-size:19px;color:var(--red)}
+#tools #mark[aria-pressed=true]{color:white}
+#status{position:absolute;max-width:80%;bottom:14px;left:50%;transform:translateX(-50%);color:white;background:#322921eb;padding:7px 15px;font-size:16px;text-align:center;pointer-events:none}
+#issue{font-size:16px;color:#852711;text-align:center;padding:9px;background:#fff3e8;margin:5px 0}
+#credit,#instructions{text-align:center;color:var(--mid)}
+#instructions{padding:9px 0 3px;font-size:16px}
+#credit{font-size:13px}
+#series{display:flex;gap:8px;background:#eae5dc;justify-content:center;padding:0 7px 10px}
+#series button{font:16px var(--sc);padding:5px 10px;border:1px solid #b1a592}
+#series button[aria-pressed=true]{color:var(--red);border-color:var(--red);background:var(--bg)}
+#desk.expanded{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:0 0 max(env(safe-area-inset-bottom),7px)}
+.expanded #board{flex:1;width:100%;padding:0}
+.expanded #series,.expanded .deskhead{width:100%}
+.expanded #paper{width:min(calc(100cqw - 12px),calc((100cqh - 112px)*var(--ratio)))}
+#done{position:absolute;bottom:9px;right:10px}
+#expandFind{position:absolute;left:12px;top:12px;width:min(480px,calc(100% - 74px));z-index:2}
+#expandFind input{height:46px;font-size:17px}
+#settings{min-width:0;padding-top:4px}
+h1,h2,h3{font-family:var(--sc);font-weight:400;line-height:1.12;letter-spacing:.6px;margin:0}
+h1,h2{font-size:clamp(28px,2.45vw,36px);margin:0 0 14px}
+h3{font-size:20px;margin:24px 0 10px}
+p{margin:8px 0 16px}
+.minor{font-size:16px;color:var(--mid)}
+input:not([type=checkbox],[type=range]),select{background:white;padding:9px 12px;border:1px solid #918c82;width:100%;border-radius:2px;min-width:0}
+#finder{position:relative;z-index:3}
+#searchForm{position:relative}
+#searchForm input{height:55px;font-size:20px;padding:10px 50px 10px 14px}
+#searchForm button{position:absolute;right:0;top:0;width:48px;height:100%;color:var(--red)}
+#menu{position:absolute;top:calc(100% + 3px);width:100%;background:white;box-shadow:0 6px 20px #372f2024;border:1px solid var(--line);max-height:min(42dvh,310px);overflow:auto;overscroll-behavior:contain}
+#suggestions button,#picks button{display:block;width:100%;text-align:left;padding:10px 13px;line-height:1.2}
+#suggestions button+button{border-top:1px solid #e8e4dc}
+#suggestions button:hover,#suggestions button[aria-selected=true]{background:var(--wash);color:var(--red)}
+#feedback:empty{display:none}
+#feedback{font-size:16px;padding:10px;color:var(--mid)}
+#suggestions small,#picks small,#themes small{display:block;font-size:15px;color:var(--mid);margin-top:3px}
+.locationBtn{margin-top:14px;display:flex;align-items:center;gap:7px}
+#picks{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+#picks button{border-bottom:1px solid var(--line);padding:12px 5px}
+#picks button span{font:19px var(--sc)}
+#picks button[aria-pressed=true]{color:var(--red)}
+details{border-bottom:1px solid var(--line);margin-top:18px}
+summary{font:18px var(--sc);padding:9px 0 14px}
+label{display:block;margin:12px 0;font-family:var(--sc);font-size:18px}
+label input:not([type=checkbox]),label select{display:block;margin:6px 0 0;font:18px "IM Fell English",serif}
+#file{font-size:15px}
+.pair,.checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.checks{margin:18px 0;gap:10px}
+.checks label{margin:0;font-family:inherit}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+#themes button,.choices button{border:1px solid #c5bcae;border-radius:2px;background:white;text-align:left;padding:11px;font-family:var(--sc);line-height:1.14}
+#themes button{display:flex;align-items:center;gap:10px;min-height:82px}
+#themes svg{width:52px;height:59px;flex:none;border:1px solid #d7cebf}
+#themes small{font:15px/1.12 "IM Fell English",serif}
+#themes button[aria-pressed=true],.choices button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fffaf2;color:var(--red)}
+.choices{display:flex;gap:10px}
+.choices button{flex:1;text-align:center}
+.portrait,.land{display:inline-block;vertical-align:middle;border:1px solid currentColor;width:13px;height:18px;margin:0 3px}
+.land{width:18px;height:13px}
+.range{margin:24px 0}
+.range input{width:100%;cursor:pointer}
+.range output{float:right;color:var(--red);font-family:"IM Fell English",serif}
+#remaining{padding-top:18px;margin-top:24px;border-top:1px solid #8f887e}
+#stepText{font:16px var(--sc);color:var(--mid)}
+footer{margin:32px 0 0;border-top:1px solid var(--line);padding:18px 0;font:15px var(--sc);color:var(--mid)}
+dialog{border:1px solid var(--ink);width:min(92%,530px);padding:22px 26px;background:var(--bg);color:inherit;max-height:95dvh}
+dialog::backdrop{background:#28221bbe}
+#close{font:26px Georgia;align-self:start}
+#mini{height:clamp(120px,34dvh,320px);gap:10px;padding:14px}
+#mini svg{max-width:100%;min-width:0;flex:1;object-fit:contain}
+#summary{font-size:16px}
+#exportMsg{margin-bottom:0}
+@media(max-width:980px){
+ .studio{gap:24px;grid-template-columns:1fr 1fr}
+ #themes{gap:8px}
+ #themes button{padding:7px;gap:6px}
+ #themes svg{width:34px}
+ #themes small{font-size:14px}
+ #stepText{display:none}
+ #remaining{justify-content:flex-end}
+ #remaining #prev{margin-right:auto}
+ #paper{width:min(calc(100cqw - 76px),calc((100cqh - 36px)*var(--ratio,.707)));margin-right:27px}
+}
+@media(max-width:770px){
+ .wrap{width:min(94%,580px)}
+ .mast{min-height:62px}.brand{font-size:22px;letter-spacing:.8px;gap:7px}.brand em{font-size:13px}.brand svg{width:38px;height:38px}
+ .headlinks a{display:none}.headlinks .border{font-size:16px;padding:6px 9px;min-height:35px}
+ #steps{margin:7px 0 14px}
+ #steps button{font-size:16px;letter-spacing:0;padding:5px 0 7px}
+ #steps b{display:block;font-size:14px;margin:0}
+ .studio{display:flex;flex-direction:column;gap:17px}
+ #settings,#desk{width:100%;position:relative;top:auto}
+ #desk:not(.expanded) #board{height:clamp(252px,38dvh,394px)}
+ #paper,#paper.widepaper{width:min(calc(100cqw - 68px),calc((100cqh - 20px)*var(--ratio,.707)));margin-right:26px}
+ .expanded #paper,.expanded #paper.widepaper{margin:0;width:min(calc(100cqw - 10px),calc((100cqh - 115px)*var(--ratio)))}
+ #tools{right:7px;top:7px;gap:5px}
+ #tools button{width:36px;height:36px}
+ .deskhead{padding:4px 9px;font-size:15px}
+ #instructions{font-size:14px;padding:5px 0 0}
+ #credit{font-size:12px}
+ h1,h2{font-size:26px;margin:0 0 8px}
+ p{font-size:17px;margin:4px 0 12px}
+ h3{font-size:18px;margin:18px 0 9px}
+ #searchForm input{font-size:17px;height:46px}
+ #picks button span{font-size:17px}
+ #themes svg{width:35px;height:49px}
+ #themes button{font-size:16px}
+ #themes small{font-size:13px}
+ #remaining{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 0 max(10px,env(safe-area-inset-bottom));margin-top:14px}
+ #remaining button{min-height:41px;padding:7px 14px;font-size:16px}
+ .choices button{padding:10px 5px;font-size:16px}
+ #stepText{display:block;margin-right:auto;font-size:15px}
+ footer{font-size:14px;margin-top:12px}
+ #series button{font-size:14px;padding:6px}
+ dialog{padding:16px}
+ dialog .border{font-size:16px;padding:7px 4px}
+}
+@media(max-width:395px){#stepText{display:none}.pair{gap:7px}#themes svg{width:31px}.link{font-size:16px}}
+@media print{
+ body{background:white!important;margin:0!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body>*:not(#print),dialog,dialog::backdrop{display:none!important}
+ #print{display:block!important}
+ #print svg{display:block;break-after:page}
+ #print svg:last-child{break-after:auto}
+}
