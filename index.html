@@ -110,10 +110,19 @@
       </section>
       <section class="pane" id="finish" hidden>
         <h2>Tu lámina</h2>
+        <div class="pair faces">
+          <label>Tipografía de la cartela<select id="face"></select></label>
+          <label>Nombres del mapa<select id="labelFace"></select></label>
+        </div>
+        <div id="glyphs" aria-hidden="true"><span id="fontSample"></span><em id="labelSample">Río Mapocho · Ñuñoa</em></div>
         <label>Título <input type="text" id="title" maxlength="54"></label>
         <label>Subtítulo <input type="text" id="subtitle" maxlength="76"></label>
         <label>Dedicatoria <input type="text" id="note" maxlength="76" placeholder="Opcional"></label>
-        <div class="pair"><label>Papel<select id="size"><option>A4</option><option selected>A3</option><option>A2</option></select></label><label>Marco<select id="frame"><option value="double">Graduado</option><option value="simple">Simple</option><option value="none">Sin marco</option></select></label></div>
+        <div class="pair"><label>Tamaño<select id="size"><option>A0</option><option>A1</option><option>A2</option><option selected>A3</option><option>A4</option></select></label><label>Marco<select id="frame"><option value="double">Graduado</option><option value="simple">Simple</option><option value="none">Sin marco</option></select></label></div>
+        <div class="choices pieces" id="pieces" aria-label="División del mapa">
+          <button data-cut="1" aria-pressed="true"><i></i> Una lámina</button>
+          <button data-cut="2" aria-pressed="false"><i></i> 4 hojas · 2 × 2</button>
+        </div><p id="sizeHelp" class="minor"></p>
         <div class="checks" id="elements"></div>
         <button id="reset" class="link">Restablecer composición</button>
       </section>
@@ -122,19 +131,37 @@
   </div>
   <footer><a href="https://github.com/geofotodata/atlas-libre/blob/main/DATA-SOURCES.md" target="_blank" rel="noopener">Fuentes y licencias ↗</a><span>Atlas Libre · Cartografía abierta</span></footer>
 </main>
-<dialog id="export">
-  <div class="between"><h2>Descargar</h2><button id="close" aria-label="Cerrar">×</button></div>
-  <div id="mini"></div><p id="summary"></p>
-  <div class="pair"><button class="border" id="saveSvg">SVG vectorial</button><button class="border" id="savePng">PNG · 300 ppp</button></div>
-  <button class="primary wide" id="savePdf">Imprimir o guardar PDF</button>
-  <button class="link" id="saveGeo">Guardar datos en GeoJSON</button>
+<dialog id="export" aria-labelledby="exportTitle">
+  <div class="between"><h2 id="exportTitle">Descargar mapa</h2><button id="close" aria-label="Cerrar">×</button></div>
+  <div class="print-options">
+    <div class="preview-column"><div id="mini"></div>
+      <div id="summary"></div>
+      <p id="cutHelp" class="minor"></p>
+    </div>
+    <div class="export-column">
+      <div class="pair">
+        <label>Formato<select id="format"><option value="pdf">PDF vectorial</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="svg">SVG editable</option></select></label>
+        <label>Tamaño<select id="outSize"><option>A0</option><option>A1</option><option>A2</option><option selected>A3</option><option>A4</option></select></label>
+      </div>
+      <label id="whichRow" hidden>Contenido<select id="which"><option value="one">Solo la vista activa</option><option value="all">Toda la serie</option></select></label>
+      <label>Tipografía de la cartela<select id="outFace"></select></label>
+      <label>Distribución<select id="cut"><option value="1">Una lámina</option><option value="2">Cuatro hojas · 2 × 2</option></select></label>
+      <label id="basisRow" hidden>El tamaño corresponde a<select id="basis"><option value="final">La lámina completa</option><option value="sheet">Cada hoja</option></select></label>
+      <label id="dpiRow" hidden>Resolución<select id="dpi"><option>96</option><option>150</option><option>200</option><option selected>300</option></select></label>
+      <p id="dimensions" aria-live="polite"></p>
+      <button id="save" class="primary wide">Descargar PDF</button>
+      <div class="between"><button class="link" id="printNow">Imprimir</button><button class="link" id="saveGeo">Guardar GeoJSON</button></div>
+    </div>
+  </div>
   <p class="minor" id="exportMsg" role="status"></p>
 </dialog>
 <div id="print"></div>
 <noscript>Para dibujar tu mapa necesitas activar JavaScript.</noscript>
 <script src="cartografia.js"></script>
 <script src="importar.js"></script>
+<script src="tipos.js"></script>
 <script src="grabado.js"></script>
+<script src="exportar.js"></script>
 <script src="taller.js"></script>
 <script src="lugares.js"></script>
 </body></html>

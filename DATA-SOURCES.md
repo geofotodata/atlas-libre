@@ -33,5 +33,11 @@
 ## Diseño y privacidad
 
 - IM FELL English Regular e Italic e IM FELL English SC, de Igino Marini. Originales de [Google Fonts](https://github.com/google/fonts/tree/main/ofl/imfellenglish) y [versión SC](https://github.com/google/fonts/tree/main/ofl/imfellenglishsc). Archivos alojados en este repositorio bajo la [SIL Open Font License 1.1](FONT-LICENSE.txt).
+- Más fuentes de Google Fonts alojadas localmente en sus variantes normal y cursiva. Cada familia conserva la licencia SIL OFL de su archivo original.
+  - [Crimson Text](https://github.com/google/fonts/tree/main/ofl/crimsontext) · [licencia](OFL-CrimsonText.txt)
+  - [Spectral](https://github.com/google/fonts/tree/main/ofl/spectral) · [licencia](OFL-Spectral.txt)
+  - [Alegreya Sans](https://github.com/google/fonts/tree/main/ofl/alegreyasans) · [licencia](OFL-AlegreyaSans.txt)
+  - [Lato](https://github.com/google/fonts/tree/main/ofl/lato) · [licencia](OFL-Lato.txt)
+- PDF generado en el navegador con [jsPDF 4.2.1](https://github.com/parallax/jsPDF/tree/v4.2.1) ([MIT](LICENSE-jsPDF.txt)) y [svg2pdf.js 2.10.0](https://github.com/yWorks/svg2pdf.js/tree/v2.10.0) ([MIT](LICENSE-svg2pdf.txt)). Los dos archivos de distribución se sirven desde este repositorio cuando se solicita un PDF.
 - Proyección Web Mercator y escala local en el centro. La selección y las dedicatorias se mantienen en memoria. Los proveedores de teselas reciben los índices del área visible. Los archivos importados no se suben a un servidor.
 - La licencia [MIT](LICENSE) cubre el código propio. Las fuentes y los datos mantienen sus licencias. Conserva las atribuciones en las salidas y comprueba los permisos de tus capas importadas.

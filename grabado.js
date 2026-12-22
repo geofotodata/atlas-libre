@@ -12,7 +12,7 @@ const themes={
   mono:{name:'Tinta negra',desc:'Líneas y tramas sin color',paper:'#faf9f3',ink:'#191917',brick:'#a5a5a0',town:'#edede9',water:'#c9ccc9',bank:'#515554',park:'#d9dad6',line:'#31312e',road:'#fffefa',tint:'#67665e'}
 };
 function geometry(s){
-  const d={A4:[210,297],A3:[297,420],A2:[420,594]}[s.size],hor=s.orientation==='landscape';
+  const d=paperSeries[s.size],hor=s.orientation==='landscape';
   const [mmW,mmH]=hor?d.slice().reverse():d;
   const w=hor?1414:1000,h=w*mmH/mmW,x=48,y=48;
   return {mmW,mmH,w,h,x,y,mw:w-2*x,mh:h-2*y};
@@ -59,14 +59,14 @@ function cartouche(s,g,t){
     scale+='<text x="'+F(-len/2)+'" y="182" font-size="15">0</text><text x="'+F(len/2)+'" y="182" font-size="15">'+distance(d)+'</text>';
   }
   const caption=s.title.trim()||'Sin título';
-  const font=(str,max,w=380)=>Math.min(max,w/(Math.max(1,str.length)*.6));
+  const font=(str,max,w=380)=>Math.min(max,w/(Math.max(1,str.length)*.665));
   const txt=(str,v,max,attrs='')=>'<text y="'+v+'" font-size="'+F(font(str,max))+'" '+attrs+'>'+ESC(str)+'</text>';
   const point=s.marker||[s.lon,s.lat];
   let note=s.note.trim();
   const cap=s.count>1?'Lámina '+['I','II','III'][s.index]+' de '+['','I','II','III'][s.count]:'Atlas Libre';
   return '<g transform="translate('+(g.x+239)+' '+F(top)+')"><rect x="-216" y="0" width="432" height="210" fill="'+t.paper+'" stroke="'+t.ink+'" stroke-width="2"/><rect x="-210" y="6" width="420" height="198" fill="none" stroke="'+t.ink+'"/><path d="M-139 29H-93M93 29H139M-176 98H-10L0 94L10 98H176" fill="none" stroke="'+t.ink+'"/>'+
-  txt(cap,34,18,'font-family="IM Fell English SC,Georgia,serif" letter-spacing="2" fill="'+(s.theme==='mono'?t.ink:'#943d2c')+'"')+
-  txt(caption,80,43,'font-family="IM Fell English SC,Georgia,serif"')+txt(s.subtitle,121,21,'font-style="italic"')+
+  txt(cap,34,18,'font-family="'+headingFont(s.face)+',Georgia,serif" letter-spacing="2" fill="'+(s.theme==='mono'?t.ink:'#943d2c')+'"')+
+  txt(caption,80,43,'font-family="'+headingFont(s.face)+',Georgia,serif"')+txt(s.subtitle,121,21,'font-style="italic"')+
   (s.coords?txt(coord(...point),145,16,'letter-spacing="1.1"'):'')+scale+
   (note?txt(note,197,14,'font-style="italic"'):'')+'</g>';
 }
@@ -144,7 +144,7 @@ function pathsAndNames(plate,s,g,t,id){
     const w=name.length*.48*sz/2,h=.55*sz,cs=Math.abs(Math.cos(angle*rad)),sn=Math.abs(Math.sin(angle*rad)),u=w*cs+h*sn+7,b=w*sn+h*cs+6;
     if(x-u<g.x||x+u>g.x+g.mw||y-b<g.y||y+b>g.y+g.mh||taken.some(([a,c,d,e])=>Math.abs(x-a)<d+u&&Math.abs(y-c)<e+b))continue;
     seen.add(name);taken.push([x,y,u,b]);
-    labels.push('<text transform="translate('+F(x)+' '+F(y)+') rotate('+F(angle)+')" y="'+F(sz*.3)+'" font-size="'+sz+'" '+(kind==='waterName'?'fill="'+t.bank+'" font-style="italic"':kind==='place'?'font-family="IM Fell English SC,Georgia,serif"':'')+'>'+ESC(kind==='peak'?'▲ '+name:name)+'</text>');
+    labels.push('<text transform="translate('+F(x)+' '+F(y)+') rotate('+F(angle)+')" y="'+F(sz*.3)+'" font-size="'+sz+'" '+(kind==='waterName'?'fill="'+t.bank+'" font-style="italic"':kind==='place'?'font-family="'+headingFont(mapFace(s))+',Georgia,serif"':'')+'>'+ESC(kind==='peak'?'▲ '+name:name)+'</text>');
     if(labels.length>=90)break;
   }
   return {defs:defs.join(''),paths:paths.join(''),labels:labels.join('')};
@@ -153,13 +153,13 @@ function pathsAndNames(plate,s,g,t,id){
 function svgPlate(plate,s,id='art',fonts=''){
   const g=geometry(s),t=themes[s.theme],{w,h,x,y,mw,mh,mmW,mmH}=g;
   const view=lens(s,g);
-  const cacheKey=[s.theme,s.angle,s.span,s.lon,s.lat,s.orientation,s.weight,s.roads,s.water,s.buildings,s.parks,s.contours,s.labels,id].join('/');
+  const cacheKey=[s.face,s.labelFace,s.size,s.theme,s.angle,s.span,s.lon,s.lat,s.orientation,s.weight,s.roads,s.water,s.buildings,s.parks,s.contours,s.labels,id].join('/');
   if(plate.key!==cacheKey){
     plate.drawing=pathsAndNames(plate,s,g,t,id);
     plate.key=cacheKey;
   }
-  if(plate.dem&&plate.demKey!==s.theme){
-    plate.elevation=topoLines(plate.dem,g,s.theme);plate.demKey=s.theme;
+  if(plate.dem&&plate.demKey!==s.theme+s.size){
+    plate.elevation=topoLines(plate.dem,g,s.theme);plate.demKey=s.theme+s.size;
   }
   let {defs,paths,labels}=plate.drawing;
   let starMark='',grid='',detail='';
@@ -172,16 +172,16 @@ function svgPlate(plate,s,id='art',fonts=''){
   if(s.detail&&s.index<s.count-1)detail='<rect x="'+F(x+mw*.4)+'" y="'+F(y+mh*.4)+'" width="'+F(mw/5)+'" height="'+F(mh/5)+'" stroke="'+red+'" stroke-width="2" fill="none"/>';
   const interval=plate.elevation?.interval;
   const desc=plate.source+(interval&&s.contours?' · Curvas cada '+number(interval)+' m':'');
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+mmW+'mm" height="'+mmH+'mm" viewBox="0 0 '+w+' '+F(h)+'" role="img" aria-label="'+ESC(s.title)+'" font-family="IM Fell English,Georgia,serif" text-anchor="middle" fill="'+t.ink+'">'+
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+mmW+'mm" height="'+mmH+'mm" viewBox="0 0 '+w+' '+F(h)+'" role="img" aria-label="'+ESC(s.title)+'" font-family="'+fontSet[s.face].name+',Georgia,serif" text-anchor="middle" fill="'+t.ink+'">'+
     '<title>'+ESC(s.title)+'</title><desc>'+ESC(desc)+'</desc><defs>'+fonts+defs+
     '<clipPath id="'+id+'box"><rect x="'+x+'" y="'+y+'" width="'+mw+'" height="'+mh+'"/></clipPath>'+
     '<pattern id="'+id+'trees" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M1 4q2 -5 4 0M7 10q2 -5 4 0" fill="none" stroke="'+t.ink+'" stroke-width=".9" opacity=".47"/></pattern>'+
     '<pattern id="'+id+'waves" width="9" height="6" patternUnits="userSpaceOnUse"><path d="M0 2H9" stroke="'+t.bank+'" stroke-width=".7" opacity=".48"/></pattern>'+
     '<linearGradient id="'+id+'paper" x2="1" y2=".1"><stop stop-color="'+t.tint+'" stop-opacity=".08"/><stop offset=".57" stop-color="#ffffff" stop-opacity=".11"/><stop offset="1" stop-color="'+t.tint+'" stop-opacity=".08"/></linearGradient></defs>'+
-    '<rect width="100%" height="100%" fill="'+t.paper+'"/><rect width="100%" height="100%" fill="url(#'+id+'paper)"/>'+
+    '<rect width="'+w+'" height="'+h+'" fill="'+t.paper+'"/><rect width="'+w+'" height="'+h+'" fill="url(#'+id+'paper)"/>'+
     '<g clip-path="url(#'+id+'box)"><g id="'+id+'map" stroke-linejoin="round" stroke-linecap="round">'+
     (plate.dem&&s.contours&&['atlas','topo'].includes(s.theme)?plate.elevation.drawing:'')+paths+
-    '<g stroke="'+t.paper+'" stroke-width="3.4" paint-order="stroke">'+labels+'</g>'+starMark+'</g>'+
+    '<g stroke="'+t.paper+'" font-family="'+fontSet[mapFace(s)].name+',Georgia,serif" stroke-width="3.4" paint-order="stroke">'+labels+'</g>'+starMark+'</g>'+
     '<g fill="none" stroke="'+t.ink+'" stroke-dasharray="4 5" stroke-width=".9" opacity=".34">'+grid+'</g>'+detail+'</g>'+
     frame(g,t,s)+(s.north?compass(w-131,141,t,s.angle):'')+cartouche(s,g,t)+
     '<text x="'+F(w/2)+'" y="'+F(h-6)+'" font-size="'+F(Math.min(13,(w-120)/(.56*Math.max(desc.length,1))))+'">'+ESC(desc)+'</text></svg>';

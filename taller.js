@@ -1,7 +1,7 @@
 'use strict';
 const layerNames={roads:'Calles',buildings:'Edificios',water:'Agua',parks:'Vegetación',contours:'Relieve y curvas',labels:'Nombres'};
 const design={coords:'Coordenadas',scale:'Escala gráfica',north:'Norte',grid:'Retícula'};
-const composition={theme:'engrave',orientation:'portrait',size:'A3',frame:'double',weight:1,coords:true,scale:true,north:true,grid:true,detail:true,note:'',count:1,index:0};
+const composition={face:'fell',labelFace:'same',cut:1,basis:'final',theme:'engrave',orientation:'portrait',size:'A3',frame:'double',weight:1,coords:true,scale:true,north:true,grid:true,detail:true,note:'',count:1,index:0};
 const state={...composition,angle:0,marker:null,lat:-33.4372,lon:-70.6506,span:3,title:'Santiago',subtitle:'Región Metropolitana · Chile',roads:true,water:true,parks:true,buildings:true,contours:true,labels:true};
 let origin={...state},step=0,pinMode=false,plates=[],imported=null,task,delay,revision=0,busy=false,ready=false,expanded=false;
 const attribution='OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · openstreetmap.org/copyright';
@@ -43,6 +43,7 @@ function refreshText(){
   document.querySelectorAll('[data-km]').forEach(b=>setPressed(b,Math.abs(a.span-Number(b.dataset.km))<.001));
 }
 function sync(){
+  syncStyles();
   for(const k of ['title','subtitle','note','size','frame'])$(k).value=state[k];
   for(const k of [...Object.keys(layerNames),...Object.keys(design),'detail'])$(k).checked=state[k];
   for(const key of ['theme','count','orientation']){
@@ -61,6 +62,7 @@ function sync(){
 }
 function paint(){
   const a=active(),g=geometry(a),el=$('paper');
+  showDimensions();
   el.style.setProperty('--ratio',g.mmW/g.mmH);
   el.classList.toggle('widepaper',g.mmW>g.mmH);
   el.innerHTML=svgPlate(plates[state.index]||plateFor(state.index),a,'current');
@@ -261,61 +263,6 @@ function filename(ext){
   const name=(state.title||'mapa').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   return 'atlas-libre-'+(name||'mapa')+(state.count>1?'-'+(state.index+1):'')+'.'+ext;
 }
-let fontCache;
-async function fontDefs(){
-  if(fontCache)return fontCache;
-  const rules=await Promise.all(['rm','sc','it'].map(async variant=>{
-    const response=await fetch('./IMFeEN'+variant+'28P.ttf');
-    if(!response.ok)throw Error('No se pudo incrustar la tipografía. Reintenta la descarga.');
-    const bytes=new Uint8Array(await response.arrayBuffer());
-    let str='';for(let i=0;i<bytes.length;i+=16384)str+=String.fromCharCode(...bytes.subarray(i,i+16384));
-    return '@font-face{font-family:"IM Fell English'+(variant==='sc'?' SC':'')+'";font-style:'+(variant==='it'?'italic':'normal')+';src:url(data:font/ttf;base64,'+btoa(str)+') format("truetype")}';
-  }));
-  fontCache='<style>'+rules.join('')+'</style>';return fontCache;
-}
-function openExport(){
-  if(!ready||busy)return;
-  $('mini').innerHTML=plates.map((p,i)=>svgPlate(p,active(i),'p'+i)).join('');
-  $('summary').textContent=state.title+' · '+state.size+' '+(state.orientation==='portrait'?'vertical':'horizontal')+' · '+distance(active().span)+' de ancho'+(state.count>1?' · Lámina '+(state.index+1)+' de '+state.count:'');
-  $('exportMsg').textContent=state.count>1?'El PDF incluye toda la serie. SVG, PNG y GeoJSON guardan la lámina activa.':'En la ventana de impresión elige «Guardar como PDF» y deja los márgenes en cero.';
-  $('export').showModal();
-}
-async function save(kind){
-  if(!ready)return;
-  const buttons=[$('savePng'),$('savePdf'),$('saveSvg'),$('saveGeo')];buttons.forEach(b=>b.disabled=true);
-  $('exportMsg').textContent='Preparando el archivo…';
-  try{
-    const plate=plates[state.index],s=active(),g=geometry(s);
-    if(kind==='geojson'){
-      download(new Blob([JSON.stringify({type:'FeatureCollection',attribution:plate.source,features:geoJSON(plate)})],{type:'application/geo+json'}),filename(kind));
-    }else if(kind==='pdf'){
-      $('printStyle').textContent='@page{size:'+g.mmW+'mm '+g.mmH+'mm;margin:0}';
-      $('print').innerHTML=plates.map((p,i)=>svgPlate(p,active(i),'pr'+i)).join('');
-      await document.fonts.ready;$('export').close();window.print();
-    }else{
-      const svg=svgPlate(plate,s,'exported',await fontDefs());
-      const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
-      if(kind==='svg')download(blob,filename('svg'));
-      else{
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.round(g.mmW*300/25.4);canvas.height=Math.round(g.mmH*300/25.4);
-        const url=URL.createObjectURL(blob);
-        try{
-          const img=new Image();img.src=url;await img.decode();
-          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-          const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-          if(!png)throw Error('El navegador no pudo crear este PNG. Prueba A4 o descarga el SVG.');
-          download(png,filename('png'));
-        }finally{canvas.width=0;URL.revokeObjectURL(url)}
-      }
-    }
-    $('exportMsg').textContent=kind==='geojson'&&!imported?'El GeoJSON incluye los elementos de las teselas visibles, con sus márgenes y posibles duplicados.':'Archivo preparado.';
-  }catch(e){$('exportMsg').textContent=e.message||'No se pudo generar el archivo.'}
-  finally{buttons.forEach(b=>b.disabled=false)}
-}
-$('close').onclick=()=>$('export').close();
-for(const [key,kind] of Object.entries({savePng:'png',saveSvg:'svg',savePdf:'pdf',saveGeo:'geojson'}))$(key).onclick=()=>save(kind);
-window.addEventListener('afterprint',()=>{$('print').replaceChildren()});
 async function openData(file,muestra=false){
   if(!muestra&&!file)return;
   try{
@@ -337,4 +284,4 @@ async function openData(file,muestra=false){
 }
 $('file').onchange=e=>openData(e.target.files[0]);$('demo').onclick=()=>openData(null,true);
 $('importSource').oninput=e=>{if(imported){imported.source=e.target.value||'Datos importados';plates[0].source=imported.source;paint()}};
-setup();gestures();schedule(0,true);
+setupOutput();setup();gestures();schedule(0,true);
