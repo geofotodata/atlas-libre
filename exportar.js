@@ -72,8 +72,8 @@ function updatePreview(redraw=true){
       o.textContent=d+' ppp · '+w+' × '+h+' px';
       if(!o.disabled)choices.push(d);
     }
-    const dpi=Math.max(...choices.filter(d=>d<=requestedDPI));
-    $('dpi').value=dpi;
+    const dpi=Math.max(choices[0],...choices.filter(d=>d<=requestedDPI));
+    $('dpi').value=String(dpi);
     desc+=' '+pixels(p.pw,dpi)+' × '+pixels(p.ph,dpi)+' px por hoja.';
     if(dpi<requestedDPI)desc+=' Se ajustó la resolución por el tamaño de la imagen. El PDF mantiene los vectores.';
   }
@@ -119,11 +119,18 @@ async function pdfPage(doc,markup,pageNum){
   if(pageNum>1)doc.addPage();
   // Los degradados translúcidos de papel se imprimen con el color base.
   for(const rect of root.querySelectorAll('rect[fill^="url("]'))rect.remove();
+  // svg2pdf pinta el trazo sobre la letra. Dibuja el halo detrás para
+  // que los nombres de los lugares y la N de la brújula sigan legibles.
+  for(const label of root.querySelectorAll('[paint-order="stroke"]')){
+    label.before(label.cloneNode(true));
+    label.setAttribute('stroke','none');
+  }
   const width=doc.internal.pageSize.getWidth(),height=doc.internal.pageSize.getHeight();
   root.setAttribute('width',width);root.setAttribute('height',height);
   await doc.svg(root,{x:0,y:0,width,height,loadExternalStyleSheets:false});
 }
 async function imagePage(svg,p,dpi,kind){
+  if(!Number.isFinite(dpi)||dpi<=0)throw Error('Elige una resolución válida.');
   const cn=document.createElement('canvas');
   cn.width=pixels(p.pw,dpi);cn.height=pixels(p.ph,dpi);
   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
